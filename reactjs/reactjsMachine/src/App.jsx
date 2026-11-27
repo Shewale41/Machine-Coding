@@ -1,9 +1,10 @@
-import { List } from './List'
+import Form from './Form';
+
 
 export default function App() {
   return (
     <div>
-      <List/>
+      <Form/>
     </div>
   );
 }
