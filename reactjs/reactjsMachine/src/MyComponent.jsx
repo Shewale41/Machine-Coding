@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import { useState } from "react";
 
 const initialTasks = [
   { id: 1, title: "Learn React", completed: false },
@@ -6,80 +6,86 @@ const initialTasks = [
   { id: 3, title: "Prepare for interview", completed: false }
 ];
 
-export function MyComponent(){
-   
- const [tasks,setTasks] = useState(initialTasks);
- const [title,setTitle] = useState("");
- const [search,setSearch] = useState("")
- const [sresult,setSresult] = useState([]);
+export default function MyComponent() {
+  const [tasks, setTasks] = useState(initialTasks);
+  const [title, setTitle] = useState("");
+  const [search, setSearch] = useState("");
 
-function addTask(){
-    const newTask = title.trim();
-    if(!newTask) return;
+  // Derived data — no separate search state needed
+  const filteredTasks = tasks.filter(task =>
+    task.title.toLowerCase().includes(search.toLowerCase())
+  );
 
-    const newEntry = {
-        id: Date.now(),
-        title:newTask,
-        completed : false
-    }
+  function addTask() {
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) return;
 
-    setTasks((prevTasks) => [...prevTasks, newEntry]);
+    const newTask = {
+      id: Date.now(),
+      title: trimmedTitle,
+      completed: false
+    };
+
+    setTasks(prev => [...prev, newTask]);
     setTitle("");
-    
-}
+  }
 
- function deleteTask(id){
-    const newTasks = tasks.filter((task)=>task.id!== id)
-    setTasks(newTasks);
- }
+  function deleteTask(id) {
+    setTasks(prev => prev.filter(task => task.id !== id));
+  }
 
- function toggleCompletion(id){
-    const newTasks = tasks.map((task)=>{
-        if(task.id===id){
-            return {...task,completed:!task.completed}
-        }
-        return task;
-    })
-    setTasks(newTasks);
- }
+  function toggleCompletion(id) {
+    setTasks(prev =>
+      prev.map(task =>
+        task.id === id
+          ? { ...task, completed: !task.completed }
+          : task
+      )
+    );
+  }
 
- function searchTasks(){
-    const lowerCaseSearch = search.toLowerCase();
-    const tempTask = tasks.filter((task)=>{
-        return task.title.toLowerCase().includes(lowerCaseSearch);
-    })
-    setSresult(tempTask)
- }
+  return (
+    <div>
+      <h1>Task Manager</h1>
 
-    return (
-        <>
-            <div>
-                <h1>Rendering all tasks</h1>
-                {tasks.map((task)=>{
-                 return   (<div key={task.id}>
-                 <h3 >{task.title} status {task.completed ? "done" : "pending"} </h3>
-                 <button onClick={()=>(deleteTask(task.id))}>Delete</button>
-                 <button onClick={()=>(toggleCompletion(task.id))}>Toggle Completion</button>
-                </div>   )
-                })}
-            </div>
+      {/* Add task */}
+      <input
+        value={title}
+        onChange={e => setTitle(e.target.value)}
+        placeholder="Task title"
+      />
 
-            <div>
-                <h1>Adding a new Task</h1>
-                <input placeholder='Task Title' value={title} onChange={(e)=>setTitle(e.target.value)} />
-                <button onClick={addTask}>+Add Task</button>
-            </div>
+      <button onClick={addTask}>Add Task</button>
 
-            <div>
-                <h1>Search a task</h1>
-                <input placeholder='search for you task' value={search} onChange={(e)=>setSearch(e.target.value)}  ></input>
-                <button onClick={()=>searchTasks(search)}>Search</button>
-                 {sresult &&  sresult.map((task)=>{
-                 return   (<div key={task.id}>
-                 <h3 >{task.title} status {task.completed ? "done" : "pending"} </h3>
-                </div>   )
-                })}
-            </div>
-        </>
-    )
+      {/* Search */}
+      <input
+        value={search}
+        onChange={e => setSearch(e.target.value)}
+        placeholder="Search tasks..."
+      />
+
+      {/* Render filtered tasks */}
+      {filteredTasks.map(task => (
+        <div key={task.id}>
+          <span
+            style={{
+              textDecoration: task.completed ? "line-through" : "none"
+            }}
+          >
+            {task.title}
+          </span>
+
+          <button onClick={() => toggleCompletion(task.id)}>
+            Toggle
+          </button>
+
+          <button onClick={() => deleteTask(task.id)}>
+            Delete
+          </button>
+        </div>
+      ))}
+
+      {filteredTasks.length === 0 && <p>No tasks found.</p>}
+    </div>
+  );
 }
