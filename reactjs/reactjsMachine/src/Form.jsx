@@ -42,7 +42,7 @@ function Form() {
      <form onSubmit={handleSubmit}>
         <input placeholder='name' value={name} onChange={(e)=>setName(e.target.value)}/>
         <input placeholder='email' value={email} onChange={(e)=>setEmail(e.target.value)}/>
-        <input placeholder='age' value={age} onChange={(e)=>setAge(e.target.value)}/>
+        <input placeholder='age' type='number' value={age} onChange={(e)=>setAge(e.target.value)}/>
         <button type='submit' >Submit</button>
      </form>
     {error && (<h1>{error}</h1>)
